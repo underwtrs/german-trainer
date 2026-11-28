@@ -1,0 +1,1378 @@
+:root {
+    --bg: #0f1724;
+    --card: #0b1220;
+    --accent: #60a5fa;
+    --muted: #94a3b8;
+    --ok: #22c55e;
+    --bad: #c52222;
+
+    /* Настройка glassmorphism: меняйте эти значения под свой вкус. */
+    --glass-container-bg: rgba(15, 20, 29, 0.34);
+    --glass-container-blur: 7px;
+    --glass-panel-bg: rgba(18, 23, 31, 0.68);
+    --glass-panel-blur: 11px;
+    --glass-surface-border: rgba(255, 255, 255, 0.14)
+}
+
+* {
+    box-sizing: border-box;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: linear-gradient(180deg, var(--bg), #071126);
+    color: #e6eef8;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow-x: hidden;
+}
+
+body.quiz-mode {
+    align-items: safe center;
+}
+
+.city-background {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0;
+    background-color: rgba(3, 8, 20, 0.7);
+    background-position: center;
+    background-size: cover;
+    background-blend-mode: multiply;
+    filter: brightness(0.72) saturate(0.78) blur(1px);
+    transform: scale(1.015);
+    transition: opacity 2.8s ease;
+}
+
+.city-background.is-visible {
+    opacity: 1;
+}
+
+.app {
+    width: 920px;
+    max-width: 100%;
+    background: transparent;
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: none;
+    border: 1px solid transparent;
+    position: relative;
+    z-index: 1;
+}
+
+.app::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    border: 1px solid var(--glass-surface-border);
+    border-radius: inherit;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.025)), var(--glass-container-bg);
+    -webkit-backdrop-filter: blur(var(--glass-container-blur)) saturate(1.15);
+    backdrop-filter: blur(var(--glass-container-blur)) saturate(1.15);
+}
+
+.app > * {
+    position: relative;
+    z-index: 1;
+}
+
+header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 10px
+}
+
+body.quiz-mode header {
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+body.quiz-mode .header-content {
+    display: none;
+}
+
+.header-content {
+    flex-grow: 1;
+}
+
+h1 {
+    font-size: 20px;
+    margin: 0
+}
+
+p.lead {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px
+}
+
+.meta {
+    display: flex;
+    gap: 12px;
+    margin-top: 12px
+}
+
+.meta div {
+    background: rgba(255, 255, 255, 0.03);
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 13px
+}
+
+.lang-switcher {
+    display: flex;
+    gap: 6px;
+}
+
+.lang-switcher button {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.035)), var(--glass-container-bg);
+    border: 1px solid var(--glass-surface-border);
+    color: var(--muted);
+    padding: 8px 12px;
+    border-radius: 9px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 4px 12px rgba(0, 0, 0, 0.14);
+    -webkit-backdrop-filter: blur(var(--glass-container-blur)) saturate(1.15);
+    backdrop-filter: blur(var(--glass-container-blur)) saturate(1.15);
+}
+
+.lang-switcher button:hover {
+    border-color: rgba(147, 197, 253, 0.55);
+    color: #e6eef8;
+}
+
+.lang-switcher button.active {
+    background: linear-gradient(135deg, rgba(147, 197, 253, 0.96), rgba(96, 165, 250, 0.82));
+    color: #03204b;
+    border-color: rgba(147, 197, 253, 0.85);
+}
+
+.group-separator {
+    width: 100%;
+    grid-column: 1 / -1;
+    /* Растягиваем на всю ширину сетки */
+    padding: 15px 5px 5px;
+    margin-top: 10px;
+}
+
+.group-separator h3 {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    opacity: 0.8;
+}
+
+/* Линия после заголовка */
+.group-separator h3::after {
+    content: "";
+    flex-grow: 1;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(96, 165, 250, 0.4), transparent);
+}
+
+button.btn {
+    background: var(--accent);
+    border: none;
+    padding: 10px 14px;
+    border-radius: 10px;
+    color: #03204b;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 15px
+}
+
+button.ghost {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    color: var(--muted);
+    padding: 9px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14px
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed
+}
+
+.screen {
+    display: none;
+}
+
+.screen.active {
+    display: block;
+}
+
+.main-menu {
+    padding: 20px 10px;
+}
+
+.main-menu h2 {
+    margin-top: 0;
+    color: var(--accent);
+}
+
+.main-menu-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+.main-menu-grid button {
+    position: relative;
+    isolation: isolate;
+    background: var(--card);
+    border: 1px solid transparent;
+    color: white;
+    padding: 24px;
+    border-radius: 12px;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.25s ease,
+        border-color 0.35s ease, box-shadow 0.35s ease;
+    line-height: 1.4;
+}
+
+.main-menu-grid button::before {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    z-index: 0;
+    pointer-events: none;
+    padding: 4px;
+    border-radius: inherit;
+    background: conic-gradient(
+        from 0deg,
+        #ff3b30,
+        #ffcc00,
+        #34c759,
+        #00c7ff,
+        #5856d6,
+        #af52de,
+        #ff2d55,
+        #ff3b30
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    filter: blur(7px) brightness(2.8) saturate(2);
+    mix-blend-mode: screen;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+}
+
+.main-menu-grid button:hover {
+    background: #111d31;
+    border-color: rgba(96, 165, 250, 0.72);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.24),
+        0 0 0 1px rgba(96, 165, 250, 0.12);
+    transform: translateY(-3px);
+}
+
+.main-menu-grid button:active {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 14px rgba(0, 0, 0, 0.2);
+}
+
+.main-menu-grid button::after,
+.module-item::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    padding: 2px;
+    border-radius: inherit;
+    background: conic-gradient(
+        from 0deg,
+        #ff3b30,
+        #ffcc00,
+        #34c759,
+        #00c7ff,
+        #5856d6,
+        #af52de,
+        #ff2d55,
+        #ff3b30
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    filter: brightness(2.1) saturate(1.8);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+
+.main-menu-grid button:hover::after,
+.module-item:hover::after {
+    opacity: 0;
+}
+
+.main-menu-grid button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+/* Стеклянный стиль карточек меню и выбора модулей. */
+.main-menu-grid button,
+.module-item:not(.selected) {
+    background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.105),
+        rgba(255, 255, 255, 0.035) 48%,
+        rgba(96, 165, 250, 0.055)
+    );
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.12),
+        inset 0 -18px 35px rgba(5, 12, 25, 0.16),
+        0 8px 22px rgba(0, 0, 0, 0.16);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    backdrop-filter: blur(14px) saturate(1.2);
+}
+
+.main-menu-grid button:hover,
+.module-item:not(.selected):hover {
+    background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.16),
+        rgba(255, 255, 255, 0.065) 48%,
+        rgba(96, 165, 250, 0.105)
+    );
+    border-color: rgba(147, 197, 253, 0.62);
+    box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.18),
+        inset 0 -18px 35px rgba(5, 12, 25, 0.12),
+        0 12px 28px rgba(0, 0, 0, 0.24),
+        0 0 18px rgba(96, 165, 250, 0.12);
+}
+
+.main-menu-grid button small {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 400;
+    display: block;
+    margin-top: 8px;
+}
+
+/* Reserve only enough room for the compact, detached bottom controls. */
+.module-selector {
+    padding: 10px 10px 100px;
+}
+
+.module-selector h3 {
+    margin-top: 0;
+    color: var(--accent);
+}
+
+.module-selector-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.module-item {
+    position: relative;
+    isolation: isolate;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid transparent;
+    color: var(--muted);
+    padding: 12px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background 0.25s ease, color 0.25s ease,
+        border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.module-item::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    padding: 4px;
+    border-radius: inherit;
+    background: conic-gradient(
+        from 0deg,
+        #ff3b30,
+        #ffcc00,
+        #34c759,
+        #00c7ff,
+        #5856d6,
+        #af52de,
+        #ff2d55,
+        #ff3b30
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    filter: blur(7px) brightness(2.8) saturate(2);
+    mix-blend-mode: screen;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+}
+
+.module-item:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    border-color: transparent;
+    box-shadow: none;
+}
+
+.module-item:hover::before {
+    opacity: 0.95;
+}
+
+.module-item.selected {
+    background: var(--accent);
+    color: #03204b;
+    border-color: var(--accent);
+    font-weight: 700;
+}
+
+/* Радужный контур отключён: оставляем только обычные рамки элементов. */
+.main-menu-grid button::before,
+.main-menu-grid button::after,
+.module-item::before,
+.module-item::after {
+    display: none;
+}
+
+.module-item small {
+    font-weight: 400;
+    opacity: 0.8;
+}
+
+.module-item.selected small {
+    color: #03204b;
+    opacity: 0.7;
+}
+
+/* Detached from the viewport edges and aligned with the app content. */
+.module-selector-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%);
+    width: min(880px, calc(100vw - 82px));
+    padding: 10px 14px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.025)), var(--glass-panel-bg);
+    border: 1px solid var(--glass-surface-border);
+    border-radius: 14px;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.13), 0 8px 24px rgba(0, 0, 0, 0.22);
+    -webkit-backdrop-filter: blur(var(--glass-panel-blur)) saturate(1.15);
+    backdrop-filter: blur(var(--glass-panel-blur)) saturate(1.15);
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    z-index: 10;
+}
+
+/* (НОВИЙ) Стиль для кнопок-ярликів */
+.shortcut-btn {
+    background-color: var(--card) !important;
+    color: var(--accent) !important;
+    border-color: rgba(96, 165, 250, 0.3) !important;
+}
+
+/* Стилі для .study-card, .quiz-card і т.д. залишаються без змін */
+.study-card {
+    background: var(--glass-container-bg);
+    border: 1px solid var(--glass-surface-border);
+    padding: 20px;
+    border-radius: 12px;
+    margin-top: 12px;
+}
+
+.study-card .module-title,
+.quiz-card .module-title {
+    /* (ЗМІНЕНО) Стиль тепер загальний */
+    font-size: 14px;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.study-form-label {
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.study-card .word-de {
+    font-size: 44px;
+    font-weight: 800;
+    color: white;
+}
+
+.study-card .word-ru {
+    font-size: 28px;
+    color: var(--accent);
+    margin-top: 4px;
+}
+
+.study-card .pos {
+    color: var(--muted);
+    margin-top: 8px;
+    font-style: italic;
+}
+
+.study-card .example {
+    margin-top: 20px;
+    background: rgba(255, 255, 255, 0.03);
+    padding: 14px;
+    border-radius: 8px;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.study-card .ex-de {
+    color: white;
+}
+
+.study-card .ex-ru {
+    color: var(--muted);
+    font-style: italic;
+    margin-top: 4px;
+}
+
+.study-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%);
+    z-index: 100;
+    display: grid;
+    grid-template-columns: auto minmax(180px, 1fr) auto;
+    width: min(880px, calc(100vw - 82px));
+    grid-template-areas:
+        "nav jump stats"
+        "shortcuts shortcuts menu";
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 8px;
+    margin: 0;
+    padding: 10px 14px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.025)), var(--glass-panel-bg);
+    border: 1px solid var(--glass-surface-border);
+    border-radius: 14px;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.13), 0 8px 24px rgba(0, 0, 0, 0.22);
+    -webkit-backdrop-filter: blur(var(--glass-panel-blur)) saturate(1.15);
+    backdrop-filter: blur(var(--glass-panel-blur)) saturate(1.15);
+}
+
+#studyCard {
+    padding-bottom: 0;
+}
+
+.study-controls > div:first-child {
+    grid-area: nav;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.study-controls > div:nth-of-type(2) {
+    grid-area: shortcuts;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.study-controls .jump-select {
+    background: #0f1724;
+    color: var(--muted);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 8px 12px;
+    grid-area: jump;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+}
+
+.study-counters {
+    grid-area: stats;
+    font-size: 13px;
+    color: var(--muted);
+    text-align: right;
+    white-space: nowrap;
+}
+
+.study-controls > .back-to-menu {
+    grid-area: menu;
+    justify-self: end;
+    white-space: nowrap;
+}
+
+.study-counters span {
+    display: block;
+}
+
+.quiz-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.quiz-card-header .module-title {
+    flex: 1;
+    min-width: 0;
+    margin-bottom: 0;
+}
+
+#gameMeta {
+    flex: 0 0 auto;
+    gap: 0;
+    margin: 0;
+    color: var(--muted);
+}
+
+#gameMeta > div {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.quiz-card {
+    background: var(--glass-container-bg);
+    border: 1px solid var(--glass-surface-border);
+    padding: 20px;
+    border-radius: 12px;
+    margin-top: 16px;
+}
+
+.quiz-card .prompt {
+    font-size: 18px;
+    color: var(--muted);
+    margin-bottom: 8px;
+}
+
+.quiz-card .word {
+    font-size: 44px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+}
+
+.quiz-card .pos {
+    margin-top: 6px;
+    color: var(--muted);
+}
+
+.quiz-card .choices {
+    display: grid;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.quiz-card .choice {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01));
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.03);
+    padding: 14px;
+    border-radius: 10px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: transform .12s ease, box-shadow .12s ease;
+    text-align: center;
+}
+
+.quiz-card .choice:active {
+    transform: translateY(1px);
+}
+
+.quiz-card .choice.correct {
+    outline: 3px solid rgba(34, 197, 94, 0.686);
+    opacity: 0.86;
+    box-shadow: 0 6px 20px rgba(34, 197, 94, 0.06);
+}
+
+.quiz-card .choice.wrong {
+    outline: 3px solid rgba(225, 29, 58, 0.81);
+    opacity: 0.86;
+}
+
+.quiz-card .info {
+    margin-top: 14px;
+    background: rgba(255, 255, 255, 0.02);
+    padding: 12px;
+    border-radius: 10px;
+    color: var(--muted);
+    font-size: 14px;
+    min-height: 80px;
+    line-height: 1.5;
+}
+
+/* A sticky card footer keeps actions next to the quiz without covering its content. */
+.quiz-card .controls {
+    position: sticky;
+    bottom: 8px;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: calc(100% + 42px);
+    margin: 12px -21px -20px;
+    padding: 8px 12px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.025)), var(--glass-panel-bg);
+    border: 1px solid var(--glass-surface-border);
+    border-radius: 12px;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.13), 0 8px 24px rgba(0, 0, 0, 0.18);
+    -webkit-backdrop-filter: blur(var(--glass-panel-blur)) saturate(1.15);
+    backdrop-filter: blur(var(--glass-panel-blur)) saturate(1.15);
+}
+
+.quiz-card .controls > div:first-child,
+.quiz-card .controls > div:nth-child(2) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 0 !important;
+}
+
+.quiz-card .controls > div:first-child {
+    justify-content: flex-start;
+}
+
+.quiz-card .controls > div:nth-child(2) {
+    justify-content: flex-end;
+}
+
+.quiz-card .controls button {
+    min-height: 40px;
+    padding: 8px 12px;
+    white-space: nowrap;
+}
+
+.quiz-card .controls .ghost {
+    padding: 8px 10px;
+}
+
+.quiz-card .controls .quiz-icon-button {
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 40px;
+    width: 40px;
+    padding: 0;
+}
+
+.quiz-card .controls .quiz-icon {
+    font-size: 18px;
+    line-height: 1;
+}
+
+.quiz-card .score-counts {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--muted);
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.quiz-card .score-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 700;
+}
+
+.quiz-card .score-correct {
+    color: #4ade80;
+}
+
+.quiz-card .score-wrong {
+    color: #fb7185;
+}
+
+.quiz-card .score-item strong {
+    font-size: 15px;
+    font-weight: 800;
+}
+
+@media (max-width:600px) {
+    .quiz-card {
+        margin-top: 8px;
+        padding: 12px 12px 10px;
+    }
+
+    .quiz-card .module-title {
+        font-size: 12px;
+        margin-bottom: 5px;
+    }
+
+    .quiz-card .prompt {
+        font-size: 15px;
+        margin-bottom: 5px;
+    }
+
+    .quiz-card .word {
+        font-size: clamp(26px, 7vw, 30px);
+        line-height: 1.15;
+        letter-spacing: 0.2px;
+        overflow-wrap: anywhere;
+    }
+
+    .quiz-card .pos {
+        margin-top: 4px;
+        font-size: 12px;
+    }
+
+    .quiz-card .controls {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        width: calc(100% + 26px);
+        margin: 10px -13px -10px;
+        padding: 8px 10px;
+        bottom: 8px;
+    }
+
+    .quiz-card .controls > div:first-child,
+    .quiz-card .controls > div:nth-child(2) {
+        width: 100%;
+    }
+
+    .quiz-card .controls > div:first-child {
+        justify-content: flex-start;
+    }
+
+    .quiz-card .controls > div:nth-child(2) {
+        justify-content: space-between;
+    }
+
+    .quiz-card .controls button {
+        min-height: 40px;
+        padding: 7px 9px;
+        font-size: 13px;
+    }
+
+    .quiz-card .controls #gameMeta {
+        margin-left: auto;
+    }
+
+    .quiz-card .score-counts {
+        font-size: 11px;
+        gap: 8px;
+    }
+
+    .quiz-card .choices {
+        gap: 6px;
+        margin-top: 8px;
+    }
+
+    .quiz-card .choice {
+        padding: 8px;
+        font-size: 13px;
+    }
+
+    .quiz-card .info {
+        min-height: 0;
+        margin-top: 6px;
+        padding: 7px 8px;
+        font-size: 12px;
+        line-height: 1.35;
+    }
+}
+
+.quiz-ru-de .choices {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.quiz-de-ru .choices {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+@media (max-width:760px) {
+    .module-selector {
+        padding-bottom: 150px;
+    }
+
+    .quiz-ru-de .choices {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .quiz-card .word,
+    .study-card .word-de {
+        font-size: 30px;
+    }
+
+    .study-card .word-ru {
+        font-size: 20px;
+    }
+
+}
+
+@media (max-width:600px) {
+    .module-selector-controls {
+        bottom: 8px;
+        padding: 8px 10px;
+    }
+
+    .module-selector-controls button {
+        min-height: 38px;
+        padding: 8px 10px;
+    }
+
+    .study-controls {
+        bottom: 8px;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+            "nav stats"
+            "jump jump"
+            "shortcuts menu";
+        gap: 6px 8px;
+        padding: 7px 8px;
+    }
+
+    .study-controls > div:first-child {
+        flex-wrap: nowrap;
+    }
+
+    .study-controls > div:nth-of-type(2) {
+        min-width: 0;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: thin;
+    }
+
+    .study-controls button {
+        min-height: 36px;
+        padding: 7px 8px;
+        font-size: 12px;
+    }
+
+    .study-controls > .back-to-menu {
+        justify-self: end;
+        white-space: nowrap;
+    }
+
+    .study-controls .study-counters {
+        font-size: 11px;
+    }
+}
+
+@media (max-width:360px) {
+    body {
+        padding: 8px 12px;
+    }
+
+    .app {
+        padding: 12px;
+    }
+
+    header {
+        gap: 8px;
+        margin-bottom: 6px;
+    }
+
+    .german-flag {
+        width: 48px;
+        height: 48px;
+    }
+
+    .lang-switcher {
+        gap: 4px;
+    }
+
+    .lang-switcher button {
+        padding: 6px 9px;
+        font-size: 12px;
+    }
+
+    .quiz-card {
+        margin-top: 6px;
+        padding: 8px 8px 6px;
+    }
+
+    .quiz-card-header {
+        gap: 6px;
+        margin-bottom: 4px;
+    }
+
+    .quiz-card .module-title {
+        font-size: 11px;
+        margin-bottom: 3px;
+    }
+
+    .quiz-card .prompt {
+        font-size: 13px;
+        margin-bottom: 3px;
+    }
+
+    .quiz-card .word {
+        font-size: 24px;
+        line-height: 1.1;
+        letter-spacing: 0;
+    }
+
+    .quiz-card .pos {
+        margin-top: 3px;
+        font-size: 11px;
+    }
+
+    .quiz-card .choices {
+        gap: 4px;
+        margin-top: 6px;
+    }
+
+    .quiz-card .choice {
+        min-height: 32px;
+        padding: 6px;
+        font-size: 12px;
+    }
+
+    .quiz-card .info {
+        min-height: 0;
+        margin-top: 4px;
+        padding: 5px;
+        font-size: 11px;
+        line-height: 1.25;
+    }
+
+    .quiz-card .controls {
+        width: calc(100% + 18px);
+        margin: 8px -9px -6px;
+        padding: 6px 8px;
+        gap: 4px;
+    }
+
+    .quiz-card .controls > div:first-child,
+    .quiz-card .controls > div:nth-child(2) {
+        gap: 6px;
+    }
+
+    .quiz-card .controls button {
+        min-height: 36px;
+        padding: 5px 7px;
+        font-size: 12px;
+    }
+
+    .quiz-card .controls .quiz-icon-button {
+        flex-basis: 36px;
+        width: 36px;
+    }
+
+    .quiz-card .score-counts {
+        font-size: 10px;
+        gap: 6px;
+    }
+
+    .quiz-card .score-item strong {
+        font-size: 14px;
+    }
+
+    #gameMeta > div {
+        font-size: 11px;
+    }
+}
+
+@media (max-width:420px) {
+    .module-selector {
+        padding-bottom: 170px;
+    }
+
+    .study-controls {
+        padding: 7px 8px;
+    }
+}
+
+@media (max-width:640px) {
+    .main-menu-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .quiz-de-ru .choices {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width:420px) {
+    .quiz-ru-de .choices {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* === РЕЖИМ ОШИБОК === */
+body.error-mode {
+    background: linear-gradient(180deg, #1a0505, #2a0808);
+}
+
+body.error-mode .app {
+    border-color: rgba(197, 34, 34, 0.15);
+    box-shadow: none;
+}
+
+body.error-mode {
+    --bg: #1a0505;
+    --card: #1f0808;
+    --accent: #f87171;
+}
+
+body.error-mode .module-selector-controls {
+    background: linear-gradient(180deg, rgba(248, 113, 113, 0.08), rgba(197, 34, 34, 0.04)), var(--glass-panel-bg);
+}
+
+.btn-mistakes {
+    background: transparent;
+    border: 1px solid rgba(197, 34, 34, 0.4);
+    color: #f87171;
+    padding: 9px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background 0.15s, border-color 0.15s;
+    white-space: nowrap;
+}
+
+.btn-mistakes:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.btn-mistakes:not(:disabled):hover {
+    background: rgba(197, 34, 34, 0.12);
+    border-color: rgba(197, 34, 34, 0.7);
+}
+
+body.error-mode .btn-mistakes {
+    border-color: rgba(248, 113, 113, 0.5);
+    color: #fca5a5;
+}
+
+body.error-mode .btn-mistakes:not(:disabled):hover {
+    background: rgba(248, 113, 113, 0.12);
+}
+
+.error-mode-badge {
+    display: inline-block;
+    background: rgba(197, 34, 34, 0.2);
+    border: 1px solid rgba(197, 34, 34, 0.4);
+    color: #f87171;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 20px;
+    margin-left: 8px;
+    vertical-align: middle;
+    letter-spacing: 0.5px;
+}
+
+.german-flag {
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+    background: linear-gradient(180deg,
+            #000000 33.3%,
+            #FF0000 33.3% 66.6%,
+            #FFCC00 66.6%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.top-right-corner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+}
+
+.app-version {
+    font-size: 10px;
+    opacity: 0.35;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+    user-select: none;
+    line-height: 1;
+}
+
+.error-mode .app-version {
+    opacity: 0.25;
+}
+/* ============================================================
+   PERFEKT QUIZ — Input mode
+   ============================================================ */
+
+.quiz-perf .perf-word-block {
+    margin: 10px 0 16px;
+}
+
+.quiz-perf .perf-inf {
+    font-size: 42px;
+    font-weight: 800;
+    color: white;
+    letter-spacing: 0.4px;
+}
+
+.quiz-perf .perf-perf-row {
+    font-size: 22px;
+    color: var(--accent);
+    margin-top: 4px;
+}
+
+.quiz-perf .perf-prompt {
+    font-size: 15px;
+    color: var(--muted);
+    margin-bottom: 10px;
+}
+
+.perf-input-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.perf-input-field {
+    flex: 1;
+    min-width: 180px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: #e6eef8;
+    padding: 11px 14px;
+    border-radius: 10px;
+    font-size: 18px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s;
+}
+
+.perf-input-field:focus {
+    border-color: var(--accent);
+}
+
+.perf-input-field.inp-correct {
+    border-color: var(--ok);
+    background: rgba(34,197,94,0.08);
+    color: #86efac;
+}
+
+.perf-input-field.inp-wrong {
+    border-color: var(--bad);
+    background: rgba(197,34,34,0.08);
+    color: #fca5a5;
+}
+
+.perf-input-field:disabled {
+    opacity: 0.85;
+    cursor: default;
+}
+
+.perf-umlaut-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+}
+
+.perf-umlaut-btn {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: #e6eef8;
+    padding: 7px 13px;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.12s;
+    font-weight: 600;
+}
+
+.perf-umlaut-btn:hover:not(:disabled) {
+    background: rgba(96,165,250,0.18);
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.perf-info {
+    margin-top: 10px;
+    background: rgba(255,255,255,0.02);
+    padding: 8px 10px;
+    border-radius: 10px;
+    color: var(--muted);
+    font-size: 14px;
+    min-height: 0;
+    line-height: 1.5;
+}
+
+.perf-info.info-correct {
+    background: rgba(34,197,94,0.06);
+    border: 1px solid rgba(34,197,94,0.2);
+}
+
+.perf-info.info-wrong {
+    background: rgba(197,34,34,0.06);
+    border: 1px solid rgba(197,34,34,0.2);
+}
+
+.perf-extra-inf {
+    color: #e6eef8;
+    font-weight: 700;
+}
+
+.perf-extra-perf {
+    color: var(--accent);
+    font-weight: 700;
+}
+
+/* карточка обучения — точка отсчёта для абсолютных элементов внутри */
+.study-card { position: relative; }

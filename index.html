@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="uk">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title data-i18n="docTitle">Тренування німецьких слів (3-в-1)</title>
+  <link rel="stylesheet" href="style.css?v=27" />
+  <style>
+    .top-right-corner {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .app-version {
+      font-size: 10px;
+      opacity: 0.35;
+      letter-spacing: 0.04em;
+      font-variant-numeric: tabular-nums;
+      user-select: none;
+      line-height: 1;
+    }
+
+    .error-mode .app-version {
+      opacity: 0.25;
+    }
+
+    /* --- Article quiz --- */
+    .article-choices {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .article-choice {
+      background: var(--art-bg) !important;
+      border: 2px solid var(--art-border) !important;
+      color: var(--art-text) !important;
+      border-radius: 10px;
+      padding: 14px 8px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: filter 0.15s, transform 0.1s;
+    }
+
+    .article-choice:hover:not(:disabled) {
+      filter: brightness(1.2);
+      transform: translateY(-1px);
+    }
+
+    .article-choice:disabled {
+      opacity: 0.6;
+      cursor: default;
+      transform: none;
+    }
+
+    .article-choice.correct {
+      outline: 3px solid #4ade80;
+      opacity: 1 !important;
+      filter: brightness(1.15);
+    }
+
+    .article-choice.wrong {
+      outline: 3px solid #f87171;
+      opacity: 1 !important;
+    }
+
+    .article-hint {
+      font-size: 0.82rem;
+      opacity: 0.55;
+      margin-top: -6px;
+      margin-bottom: 2px;
+      letter-spacing: 0.04em;
+    }
+
+    .article-translation {
+      font-size: 0.95rem;
+      opacity: 0.65;
+      margin-bottom: 8px;
+    }
+
+    .module-item.disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+      pointer-events: none;
+      text-decoration: line-through;
+    }
+
+    /* --- Cheatsheet modal --- */
+    #cheatsheetModal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(3px);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .cheatsheet-box {
+      background: #1a1a2e;
+      border: 1px solid #2d2d50;
+      border-radius: 16px;
+      padding: 24px 20px 20px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+      box-shadow: 0 8px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    .cheatsheet-close {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      background: none;
+      border: none;
+      color: #888;
+      font-size: 1.2rem;
+      cursor: pointer;
+      line-height: 1;
+      padding: 4px 8px;
+      border-radius: 6px;
+      transition: color .15s, background .15s;
+    }
+
+    .cheatsheet-close:hover {
+      color: #fff;
+      background: #333;
+    }
+
+    .cheatsheet-title {
+      text-align: center;
+      font-size: 1.1rem;
+      margin: 0 0 18px;
+      color: #e2e8f0;
+      letter-spacing: 0.02em;
+    }
+
+    .cheatsheet-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 520px) {
+      .cheatsheet-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .cheat-col {
+      border-radius: 12px;
+      padding: 14px 14px 12px;
+      border: 2px solid transparent;
+    }
+
+    .cheat-der {
+      background: #1e3a5f;
+      border-color: #3b82f6;
+    }
+
+    .cheat-die {
+      background: #4a1028;
+      border-color: #ec4899;
+    }
+
+    .cheat-das {
+      background: #14391a;
+      border-color: #22c55e;
+    }
+
+    .cheat-header {
+      font-size: 1.4rem;
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 12px;
+      letter-spacing: 0.05em;
+    }
+
+    .cheat-der .cheat-header {
+      color: #93c5fd;
+    }
+
+    .cheat-die .cheat-header {
+      color: #f9a8d4;
+    }
+
+    .cheat-das .cheat-header {
+      color: #86efac;
+    }
+
+    .cheat-col ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .cheat-col ul li {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      padding: 5px 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 6px;
+      line-height: 1.35;
+    }
+
+    .cheat-col ul li b {
+      color: #fff;
+      font-family: monospace;
+      font-size: 0.88rem;
+    }
+
+    .cheat-note {
+      text-align: center;
+      margin: 16px 0 0;
+      font-size: 0.82rem;
+      color: #94a3b8;
+    }
+
+    .cheat-note b {
+      color: #d1d5db;
+    }
+  </style>
+</head>
+
+<body lang="uk">
+  <div id="city-background-a" class="city-background is-visible" aria-hidden="true"></div>
+  <div id="city-background-b" class="city-background" aria-hidden="true"></div>
+  <div class="app" role="application">
+    <header>
+      <div class="german-flag">DE</div>
+      <div class="header-content">
+        <p class="lead" id="appLead" data-i18n="appLead">Оберіть режим, модулі та почніть тренування.</p>
+      </div>
+      <div class="top-right-corner">
+        <div class="lang-switcher">
+          <button id="lang-uk" class="active" onclick="setLanguage('uk')">UA</button>
+          <button id="lang-ru" onclick="setLanguage('ru')">RU</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="screen active" id="mainMenu">
+      <div class="main-menu">
+        <h2 data-i18n="menuTitle">Оберіть режим</h2>
+        <div class="main-menu-grid">
+          <button onclick="selectMode('study')" id="menuStudyBtn">
+            <span data-i18n="menuStudyBtn">📚 Навчання</span>
+            <small data-i18n="menuStudyDesc">Перегляд слів з модулів із прикладами. Навігація стрілками.</small>
+          </button>
+          <button onclick="selectMode('de-ru')" id="menuDeRuBtn">
+            <span data-i18n="menuDeRuBtn">🇩🇪 → 🇺🇦 Квіз (DE-Переклад)</span>
+            <small data-i18n="menuDeRuDesc">Показано німецьке слово — оберіть правильний переклад.</small>
+          </button>
+          <button onclick="selectMode('ru-de')" id="menuRuDeBtn">
+            <span data-i18n="menuRuDeBtn">🇺🇦 → 🇩🇪 Квіз (Переклад-DE)</span>
+            <small data-i18n="menuRuDeDesc">Показано слово — оберіть правильний німецький переклад.</small>
+          </button>
+          <button onclick="selectMode('article')" id="menuArticleBtn">
+            <span data-i18n="menuArticleBtn">🇩🇪 Артикль (der/die/das)</span>
+            <small data-i18n="menuArticleDesc">Показано слово — оберіть правильний артикль.</small>
+          </button>
+          <button onclick="selectMode('perf-type')" id="menuPerfTypeBtn">
+            <span data-i18n="menuPerfTypeBtn">⏱ Perfekt: форма</span>
+            <small data-i18n="menuPerfTypeDesc">Показано інфінітив — введіть форму Perfekt.</small>
+          </button>
+          <button onclick="selectMode('perf-tr')" id="menuPerfTrBtn">
+            <span data-i18n="menuPerfTrBtn">⏱ Perfekt: переклад</span>
+            <small data-i18n="menuPerfTrDesc">Показано інфінітив + Perfekt — введіть переклад.</small>
+          </button>
+          <button onclick="selectMode('study-praet')" id="menuPraetStudyBtn">
+            <span data-i18n="menuPraetStudyBtn">📚 Präteritum: вивчення</span>
+            <small data-i18n="menuPraetStudyDesc">Вивчайте інфінітив, форму Präteritum і переклад дієслів.</small>
+          </button>
+          <button onclick="selectMode('perf-praet')" id="menuPerfPraetBtn">
+            <span data-i18n="menuPerfPraetBtn">⏱ Präteritum: форма</span>
+            <small data-i18n="menuPerfPraetDesc">Показано інфінітив — введіть форму Präteritum.</small>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen" id="moduleSelector">
+      <div class="module-selector">
+        <h3 id="moduleSelectorTitle">...</h3>
+        <div class="module-selector-grid" id="module-container">
+        </div>
+        <div class="module-selector-controls">
+          <button class="ghost back-to-menu" data-i18n="backToMenuBtn">🏠 В
+            меню</button>
+          <button class="ghost" id="deselectAllBtn" data-i18n="deselectAllBtn">Зняти всі</button>
+          <button class="ghost" id="selectAllBtn" data-i18n="selectAllBtn">Обрати всі</button>
+          <button class="btn" id="startBtn" data-i18n="startBtn">Почати</button>
+          <button class="ghost shortcut-btn" id="shortcutDeRuBtn" data-i18n="shortcutDeRuBtn"
+            style="display: none;"></button>
+          <button class="ghost shortcut-btn" id="shortcutRuDeBtn" data-i18n="shortcutRuDeBtn"
+            style="display: none;"></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen" id="studyCard">
+      <div class="study-controls">
+        <div>
+          <button class="btn" id="study_prevBtn" data-i18n="studyPrev">← Назад</button>
+          <button class="btn" id="study_nextBtn" data-i18n="studyNext">Вперед →</button>
+        </div>
+        <select id="study_jumpSelect" class="jump-select"></select>
+        <div>
+          <button class="ghost shortcut-btn" id="studyShortcutDeRuBtn" data-i18n="studyShortcutDeRu"></button>
+          <button class="ghost shortcut-btn" id="studyShortcutRuDeBtn" data-i18n="studyShortcutRuDe"></button>
+          <button class="ghost shortcut-btn" id="studyShortcutArticleBtn"></button>
+          <button class="ghost shortcut-btn" id="studyShortcutPerfTypeBtn"></button>
+          <button class="ghost shortcut-btn" id="studyShortcutPerfTrBtn"></button>
+          <button class="ghost shortcut-btn" id="studyShortcutPraetBtn" data-i18n="studyShortcutPraet"></button>
+        </div>
+        <div class="study-counters">
+          <span id="study_counter_module">Слово: 0 / 0</span>
+          <span id="study_counter_global">Всего: 0 / 0</span>
+        </div>
+        <button class="ghost back-to-menu" data-i18n="backToMenuBtn">🏠 В меню</button>
+      </div>
+
+      <div class="study-card">
+        <div class="module-title" id="study_moduleTitle">Модуль: —</div>
+        <div class="study-form-label" id="study_deLabel" style="display: none;"></div>
+        <div class="word-de" id="study_de">—</div>
+        <div class="study-form-label" id="study_ruLabel" style="display: none;"></div>
+        <div class="word-ru" id="study_ru">—</div>
+        <div class="pos" id="study_pos">—</div>
+        <div class="example">
+          <div class="ex-de" id="study_exDE">—</div>
+          <div class="ex-ru" id="study_exRU">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen" id="quizDeRuCard">
+      <div class="quiz-card quiz-de-ru">
+        <div class="quiz-card-header">
+          <div class="module-title" id="quizDeRu_moduleTitle">...</div>
+        </div>
+        <div class="word" id="quizDeRu_word">—</div>
+        <div class="pos"><span data-i18n="quizPos">частина мови</span>: <span id="quizDeRu_pos">—</span></div>
+        <div class="choices" id="quizDeRu_choices" role="list"></div>
+        <div class="info" id="quizDeRu_info">...</div>
+        <div class="controls">
+          <div>
+            <button class="btn" id="quizDeRu_nextBtn" data-i18n="quizNext" disabled>Наступний</button>
+            <button class="ghost quiz-icon-button" id="quizDeRu_revealBtn"><span class="quiz-icon" aria-hidden="true">💡</span><span class="sr-only" data-i18n="quizReveal">Показати правильний</span></button>
+            <button class="ghost back-to-menu quiz-icon-button"><span class="quiz-icon" aria-hidden="true">🏠</span><span class="sr-only" data-i18n="backToMenuBtn">В меню</span></button>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:4px;">
+            <button class="btn-mistakes" id="quizDeRu_mistakesBtn" disabled>🔁 <span
+                id="quizDeRu_mistakesBtnLabel">Повторити помилки</span></button>
+            <button class="btn" id="quizDeRu_backToFullBtn"
+              style="display: inline-block; font-size: 13px; --accent: #60a5fa;">← Повний тест</button>
+            <div class="score-counts">
+              <span class="score-item score-correct"><span class="sr-only" data-i18n="quizScoreCorrect">Правильно</span><span aria-hidden="true">✓</span><strong id="quizDeRu_correct">0</strong></span>
+              <span class="score-item score-wrong"><span class="sr-only" data-i18n="quizScoreWrong">Неправильно</span><span aria-hidden="true">✕</span><strong id="quizDeRu_wrong">0</strong></span>
+            </div>
+            <div class="meta" style="display: none;" id="gameMeta">
+              <div><span class="sr-only" data-i18n="metaQuestion">Питання</span> <span id="qnum">0</span>/<span id="total">0</span></div>
+              <span id="score" hidden>0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen" id="quizRuDeCard">
+      <div class="quiz-card quiz-ru-de">
+        <div class="quiz-card-header">
+          <div class="module-title" id="quizRuDe_moduleTitle">...</div>
+        </div>
+        <div class="prompt" id="quizRuDe_prompt" data-i18n="quizPromptRuDe">Перекладіть на німецьку:</div>
+        <div class="word" id="quizRuDe_word">—</div>
+        <div class="pos"><span data-i18n="quizPos">частина мови</span>: <span id="quizRuDe_pos">—</span></div>
+        <div class="choices" id="quizRuDe_choices" role="list"></div>
+        <div class="info" id="quizRuDe_info">...</div>
+        <div class="controls">
+          <div>
+            <button class="btn" id="quizRuDe_nextBtn" data-i18n="quizNext" disabled>Наступний</button>
+            <button class="ghost quiz-icon-button" id="quizRuDe_revealBtn"><span class="quiz-icon" aria-hidden="true">💡</span><span class="sr-only" data-i18n="quizReveal">Показати правильний</span></button>
+            <button class="ghost back-to-menu quiz-icon-button"><span class="quiz-icon" aria-hidden="true">🏠</span><span class="sr-only" data-i18n="backToMenuBtn">В меню</span></button>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:4px;">
+            <button class="btn-mistakes" id="quizRuDe_mistakesBtn" disabled>🔁 <span
+                id="quizRuDe_mistakesBtnLabel">Повторити помилки</span></button>
+            <button class="btn" id="quizRuDe_backToFullBtn"
+              style="display: inline-block; font-size: 13px; --accent: #60a5fa;">← Повний тест</button>
+            <div class="score-counts">
+              <span class="score-item score-correct"><span class="sr-only" data-i18n="quizScoreCorrect">Правильно</span><span aria-hidden="true">✓</span><strong id="quizRuDe_correct">0</strong></span>
+              <span class="score-item score-wrong"><span class="sr-only" data-i18n="quizScoreWrong">Неправильно</span><span aria-hidden="true">✕</span><strong id="quizRuDe_wrong">0</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="screen" id="quizArticleCard">
+      <div class="quiz-card quiz-article">
+        <div class="quiz-card-header">
+          <div class="module-title" id="quizArticle_moduleTitle">...</div>
+        </div>
+        <div class="prompt" data-i18n="quizArticlePrompt">Який артикль?</div>
+        <div class="word" id="quizArticle_word">—</div>
+        <div class="article-hint" id="quizArticle_hint"></div>
+        <div class="choices article-choices" id="quizArticle_choices" role="list"></div>
+        <div class="info" id="quizArticle_info">...</div>
+        <div class="controls">
+          <div>
+            <button class="btn" id="quizArticle_nextBtn" data-i18n="quizNext" disabled>Далі</button>
+            <button class="ghost quiz-icon-button" id="quizArticle_revealBtn"><span class="quiz-icon" aria-hidden="true">💡</span><span class="sr-only" data-i18n="quizReveal">Показати правильний</span></button>
+            <button class="ghost" id="quizArticle_cheatBtn">📋 Шпаргалка</button>
+            <button class="ghost back-to-menu quiz-icon-button"><span class="quiz-icon" aria-hidden="true">🏠</span><span class="sr-only" data-i18n="backToMenuBtn">В меню</span></button>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:4px;">
+            <button class="btn-mistakes" id="quizArticle_mistakesBtn" disabled>🔁 <span
+                id="quizArticle_mistakesBtnLabel">Помилки</span></button>
+            <button class="btn" id="quizArticle_backToFullBtn" style="display:none; font-size:13px; --accent:#60a5fa;">←
+              Повний тест</button>
+            <div class="score-counts">
+              <span class="score-item score-correct"><span class="sr-only" data-i18n="quizScoreCorrect">Правильно</span><span aria-hidden="true">✓</span><strong id="quizArticle_correctCount">0</strong></span>
+              <span class="score-item score-wrong"><span class="sr-only" data-i18n="quizScoreWrong">Неправильно</span><span aria-hidden="true">✕</span><strong id="quizArticle_wrongCount">0</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PERFEKT QUIZ SCREEN -->
+    <div class="screen" id="quizPerfCard">
+      <div class="quiz-card quiz-perf">
+        <div class="quiz-card-header">
+          <div class="module-title" id="perfQuiz_modeTitle">...</div>
+        </div>
+
+        <div class="perf-word-block">
+          <div class="perf-inf" id="perfQuiz_inf">—</div>
+          <div class="perf-perf-row" id="perfQuiz_perfRow" style="display:none">
+            <span id="perfQuiz_perfShown">—</span>
+          </div>
+        </div>
+
+        <div class="perf-prompt" id="perfQuiz_promptLabel">Напишіть форму Perfekt:</div>
+
+        <div class="perf-input-row">
+          <input
+            class="perf-input-field"
+            id="perfQuiz_input"
+            type="text"
+            autocomplete="off"
+            autocorrect="off"
+            spellcheck="false"
+            placeholder="…"
+          />
+          <button class="btn" id="perfQuiz_submitBtn">✓</button>
+        </div>
+
+        <div class="perf-umlaut-row">
+          <button class="perf-umlaut-btn" data-char="ä">ä</button>
+          <button class="perf-umlaut-btn" data-char="ö">ö</button>
+          <button class="perf-umlaut-btn" data-char="ü">ü</button>
+          <button class="perf-umlaut-btn" data-char="Ä">Ä</button>
+          <button class="perf-umlaut-btn" data-char="Ö">Ö</button>
+          <button class="perf-umlaut-btn" data-char="Ü">Ü</button>
+          <button class="perf-umlaut-btn" data-char="ß">ß</button>
+          <button class="perf-umlaut-btn" data-char="hat ">hat</button>
+          <button class="perf-umlaut-btn" data-char="ist ">ist</button>
+        </div>
+
+        <div class="perf-info" id="perfQuiz_info"></div>
+
+        <div class="controls">
+          <div>
+            <button class="btn" id="perfQuiz_nextBtn" disabled>Далі →</button>
+            <button class="ghost quiz-icon-button" id="perfQuiz_revealBtn"><span class="quiz-icon" aria-hidden="true">💡</span><span class="sr-only" data-i18n="quizReveal">Показати правильний</span></button>
+            <button class="ghost back-to-menu quiz-icon-button"><span class="quiz-icon" aria-hidden="true">🏠</span><span class="sr-only" data-i18n="backToMenuBtn">В меню</span></button>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:4px;">
+            <button class="btn-mistakes" id="perfQuiz_mistakesBtn" disabled>🔁 <span id="perfQuiz_mistakesLabel">Помилки</span></button>
+            <button class="btn" id="perfQuiz_backFullBtn" style="display:none; font-size:13px; --accent:#60a5fa;">← Повний тест</button>
+            <div class="score-counts">
+              <span class="score-item score-correct"><span class="sr-only" data-i18n="quizScoreCorrect">Правильно</span><span aria-hidden="true">✓</span><strong id="perfQuiz_correct">0</strong></span>
+              <span class="score-item score-wrong"><span class="sr-only" data-i18n="quizScoreWrong">Неправильно</span><span aria-hidden="true">✕</span><strong id="perfQuiz_wrong">0</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHEATSHEET MODAL -->
+    <div id="cheatsheetModal" style="display:none;" onclick="if(event.target===this)this.style.display='none'">
+      <div class="cheatsheet-box">
+        <button class="cheatsheet-close"
+          onclick="document.getElementById('cheatsheetModal').style.display='none'">✕</button>
+        <h3 class="cheatsheet-title">🗂 Артиклі: правила</h3>
+        <div class="cheatsheet-grid">
+
+          <div class="cheat-col cheat-der">
+            <div class="cheat-header">der</div>
+            <ul>
+              <li>Дні тижня, місяці, пори року</li>
+              <li>Напрямки (der Norden…)</li>
+              <li>Погода (der Regen…)</li>
+              <li>Закінчення <b>-er</b> (der Lehrer)</li>
+              <li>Закінчення <b>-en</b> (der Krapfen)</li>
+              <li>Закінчення <b>-ismus</b></li>
+              <li>Закінчення <b>-ling</b></li>
+              <li>Автомобілі та алкоголь</li>
+            </ul>
+          </div>
+
+          <div class="cheat-col cheat-die">
+            <div class="cheat-header">die</div>
+            <ul>
+              <li>Закінчення <b>-heit</b>, <b>-ion</b></li>
+              <li>Закінчення <b>-keit</b></li>
+              <li>Закінчення <b>-schaft</b></li>
+              <li>Закінчення <b>-ung</b></li>
+              <li>Закінчення <b>-ur</b></li>
+              <li>Закінчення <b>-e</b>, <b>-ei</b>, <b>-ie</b></li>
+              <li>Закінчення <b>-in</b></li>
+              <li>+ мотоцикли</li>
+            </ul>
+          </div>
+
+          <div class="cheat-col cheat-das">
+            <div class="cheat-header">das</div>
+            <ul>
+              <li>Закінчення <b>-chen</b></li>
+              <li>Закінчення <b>-lein</b></li>
+              <li>Слова латинського походження</li>
+              <li>Закінчення <b>-o</b></li>
+              <li>Закінчення <b>-ge</b> <span style="opacity:.6">(~90%)</span></li>
+            </ul>
+          </div>
+
+        </div>
+        <p class="cheat-note">💡 Множина завжди <b>die</b> — без винятків.</p>
+      </div>
+    </div>
+  </div>
+  <!-- ?v=… — поднимайте номер после правок, чтобы браузер не брал старый файл из кэша -->
+  <!-- копия modules.json для открытия двойным кликом (file://); пересобрать: обновить-модули.bat -->
+  <script src="modules.js?v=1"></script>
+  <script src="js/app.js?v=4"></script>
+  <script src="js/study.js?v=3"></script>
+  <!-- маскот Люми — отдельный виджет (github.com/underwtrs/lumi-widget); мост задаёт ему настройки и следит за словами -->
+  <script src="js/lumi-bridge.js?v=1"></script>
+  <script src="https://underwtrs.github.io/lumi-widget/lumi.js"></script>
+  <script src="js/quiz.js?v=2"></script>
+  <script src="js/deru.js?v=3"></script>
+  <script src="js/rude.js?v=3"></script>
+  <script src="js/article.js?v=3"></script>
+  <script src="js/perfekt.js?v=3"></script>
+  <script src="js/listeners.js?v=2"></script>
+</body>
+
+</html>

@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>LumiLia — сторис</title>
+<style>
+    html, body { margin: 0; height: 100%; background: #0b0a14; overflow: hidden; font-family: system-ui, "Segoe UI", sans-serif; }
+    /* сцена 9:16 — 540×960, масштабируется под окно */
+    #stage {
+        position: absolute; left: 50%; top: 50%; width: 540px; height: 960px;
+        transform-origin: 50% 50%; overflow: hidden; background: #000; border-radius: 0;
+    }
+    /* настоящие клики по сайту в ролике не нужны: всё делает «фальшивый курсор» */
+    #site { position: absolute; inset: 0; width: 540px; height: 960px; border: 0; pointer-events: none; }
+    #overlay { position: absolute; inset: 0; pointer-events: none; }
+
+    /* подписи-стикеры */
+    .cap {
+        /* ниже края, где живёт Люми, чтобы подпись её не закрывала */
+        position: absolute; left: 24px; right: 24px; top: 600px; text-align: center;
+        transform-origin: 50% 50%; animation: cap-in .45s cubic-bezier(.2, 1.6, .4, 1) both;
+    }
+    .cap.out { animation: cap-out .25s ease-in both; }
+    .cap b {
+        display: inline-block; padding: 10px 18px; border-radius: 16px;
+        background: #fff4e0; color: #1b1530; border: 4px solid #1b1530; box-shadow: 6px 6px 0 #1b1530;
+        font: 900 34px/1.15 system-ui, "Segoe UI", sans-serif; transform: rotate(-2deg);
+    }
+    .cap i {
+        display: block; margin: 14px auto 0; width: fit-content; max-width: 90%; padding: 6px 12px; border-radius: 10px;
+        background: #1b1530; color: #ffe3f6; font: 700 19px/1.3 system-ui, "Segoe UI", sans-serif; font-style: normal;
+        transform: rotate(1.5deg);
+    }
+    /* слева от меню 🎨: меню занимает правую половину кадра */
+    .cap.side { left: 10px; right: 292px; top: 330px; }
+    .cap.side b { font-size: 25px; padding: 8px 12px; }
+    .cap.side i { font-size: 15px; }
+    .cap.pink b { background: #ff7ab8; color: #fff; }
+    .cap.blue b { background: #7fd8ff; }
+    .cap.red b { background: #ff4d6d; color: #fff; animation: shake .35s steps(2) 2; }
+    .cap.yellow b { background: #ffd23f; }
+    @keyframes cap-in { from { transform: scale(.2) rotate(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
+    @keyframes cap-out { to { transform: scale(.6) translateY(-30px); opacity: 0; } }
+    @keyframes shake { 0% { transform: rotate(-4deg) translateX(-4px); } 100% { transform: rotate(3deg) translateX(4px); } }
+
+    /* фальшивый курсор */
+    #cursor {
+        position: absolute; left: 0; top: 0; width: 34px; height: 34px; margin: -3px 0 0 -6px;
+        transition: opacity .2s; opacity: 0; filter: drop-shadow(2px 3px 0 rgba(0, 0, 0, .45)); z-index: 5;
+    }
+    #cursor.on { opacity: 1; }
+    #cursor.down svg { transform: scale(.85); }
+    .ripple {
+        position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%;
+        border: 3px solid #fff; animation: ripple .45s ease-out forwards; z-index: 4;
+    }
+    @keyframes ripple { to { transform: scale(3.2); opacity: 0; } }
+
+    /* финальная карточка */
+    #endcard {
+        position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        background: radial-gradient(circle at 50% 40%, #3b1e6e, #120a24 70%); color: #fff; opacity: 0; transition: opacity .6s;
+        text-align: center; gap: 14px;
+    }
+    #endcard.on { opacity: 1; }
+    #endcard h1 { margin: 0; font: 900 56px/1 system-ui, sans-serif; letter-spacing: -1px; text-shadow: 4px 4px 0 #ff4d6d; }
+    #endcard p { margin: 0; font: 700 22px/1.35 system-ui, sans-serif; color: #ffe3f6; }
+    #endcard .tag { margin-top: 10px; padding: 8px 16px; border-radius: 999px; background: #ffd23f; color: #1b1530; font: 900 20px system-ui, sans-serif; }
+
+    /* стартовый экран */
+    #start {
+        position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+        background: rgba(10, 8, 20, .82); color: #fff; z-index: 10; text-align: center; padding: 30px; box-sizing: border-box;
+    }
+    #start h2 { margin: 0 0 6px; font: 900 30px system-ui, sans-serif; }
+    #start p { margin: 0; color: #cbd5e1; font-size: 15px; line-height: 1.45; }
+    #start button {
+        font: 800 20px system-ui, sans-serif; padding: 14px 26px; border-radius: 14px; border: 3px solid #1b1530;
+        box-shadow: 4px 4px 0 #1b1530; cursor: pointer; width: 300px;
+    }
+    #play { background: #ffd23f; color: #1b1530; }
+    #rec { background: #ff4d6d; color: #fff; }
+    #start button:disabled { opacity: .5; cursor: wait; }
+    #status { min-height: 20px; color: #fca5a5; font-size: 14px; }
+</style>
+</head>
+<body>
+<div id="stage">
+    <iframe id="site" src="index.html?story=1" title="Сайт с Люми"></iframe>
+    <div id="overlay">
+        <div id="caps"></div>
+        <div id="cursor"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M3 2 L3 20 L8 15 L11.5 22 L14.5 20.6 L11 13.8 L18 13.8 Z" fill="#fff" stroke="#1b1530" stroke-width="1.8" stroke-linejoin="round"/></svg></div>
+        <div id="endcard">
+            <h1>LumiLia</h1>
+            <p>a fun little widget for a better mood 🌈</p>
+            <div class="tag">coming soon in beta ✨</div>
+        </div>
+    </div>
+    <div id="start">
+        <h2>LumiLia — сторис 🎬</h2>
+        <p>Ролик 9:16 примерно на 50 секунд, со звуком.</p>
+        <button id="play" disabled>▶ Смотреть</button>
+        <button id="rec" disabled>⏺ Записать в видео</button>
+        <p>Для записи браузер спросит, что показывать: выбери <b>эту вкладку</b><br>и включи «Поделиться звуком вкладки».</p>
+        <div id="status">Загружаю сайт…</div>
+    </div>
+</div>
+
+<script>
+// ===================== РЕЖИССЁР СТОРИС =====================
+// Внутри — настоящий сайт с настоящей Люми; сценарий ниже вызывает её трюки через window.Lumi,
+// показывает подписи и водит «фальшивый курсор» (настоящие события мыши внутри сайта).
+(function () {
+    const stage = document.getElementById('stage'), frame = document.getElementById('site');
+    const caps = document.getElementById('caps'), cur = document.getElementById('cursor');
+    const endcard = document.getElementById('endcard'), start = document.getElementById('start');
+    const playBtn = document.getElementById('play'), recBtn = document.getElementById('rec'), status = document.getElementById('status');
+    let W, D, M, A, saved = {};
+
+    // ?autoplay=1 — режим для OBS (источник «Браузер» 1080×1920): без стартового экрана,
+    // ролик начинается сам через delay секунд (по умолчанию 2), в конце остаётся финальная карточка
+    const params = new URLSearchParams(location.search);
+    const AUTO = params.has('autoplay');
+    const DELAY = Math.max(0, parseFloat(params.get('delay')) || 2) * 1000;
+    if (AUTO) start.style.display = 'none';
+
+    // сцена всегда влезает в окно целиком
+    function fit() {
+        const k = Math.min(innerWidth / 540, innerHeight / 960);
+        stage.style.transform = `translate(-50%, -50%) scale(${k})`;
+    }
+    addEventListener('resize', fit); fit();
+
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    async function until(fn, timeout = 8000) {
+        const t0 = performance.now();
+        while (!fn()) { if (performance.now() - t0 > timeout) return false; await wait(50); }
+        return true;
+    }
+
+    // ---------- подписи ----------
+    let capEl = null;
+    // side — подпись слева от открытого меню 🎨 (по умолчанию — по центру, ниже края, где живёт Люми)
+    function caption(text, sub, color, side) {
+        if (capEl) { const old = capEl; old.classList.add('out'); setTimeout(() => old.remove(), 260); }
+        if (!text) { capEl = null; return; }
+        capEl = document.createElement('div');
+        capEl.className = 'cap ' + (color || '') + (side ? ' side' : '');
+        capEl.innerHTML = '<b></b>' + (sub ? '<i></i>' : '');
+        capEl.querySelector('b').textContent = text;
+        if (sub) capEl.querySelector('i').textContent = sub;
+        caps.appendChild(capEl);
+        A && A.sfx.pop();
+        console.log('[story]', (performance.now() / 1000).toFixed(1), text, M && JSON.stringify(M.info()));
+    }
+
+    // ---------- фальшивый курсор ----------
+    let cx = 470, cy = 900;
+    function setCursor(x, y) { cx = x; cy = y; cur.style.transform = `translate(${x}px, ${y}px)`; }
+    function fire(target, type, x, y) {
+        const ev = new W.PointerEvent(type, { clientX: x, clientY: y, pointerId: 7, pointerType: 'mouse', button: 0, buttons: type === 'pointerup' ? 0 : 1, bubbles: true, isPrimary: true });
+        (target || W).dispatchEvent(ev);
+    }
+    // плавно ведём курсор к точке (или к движущейся цели: to — функция)
+    function moveTo(to, ms, opts = {}) {
+        return new Promise(res => {
+            const x0 = cx, y0 = cy, t0 = performance.now();
+            const step = now => {
+                const t = Math.min(1, (now - t0) / ms), e = opts.linear ? t : 1 - Math.pow(1 - t, 3);
+                const p = typeof to === 'function' ? to() : to;
+                const x = x0 + (p.x - x0) * e, y = y0 + (p.y - y0) * e;
+                setCursor(x, y);
+                fire(opts.target, 'pointermove', x, y);
+                if (opts.target) fire(null, 'pointermove', x, y);   // чтобы Люми «видела» курсор
+                if (t < 1) requestAnimationFrame(step); else res();
+            };
+            requestAnimationFrame(step);
+        });
+    }
+    function ripple() {
+        const r = document.createElement('div');
+        r.className = 'ripple'; r.style.left = cx + 'px'; r.style.top = cy + 'px';
+        document.getElementById('overlay').appendChild(r);
+        setTimeout(() => r.remove(), 500);
+    }
+    function press(target) { cur.classList.add('down'); ripple(); fire(target, 'pointerdown', cx, cy); }
+    function release(target) { cur.classList.remove('down'); fire(target, 'pointerup', cx, cy); }
+    const center = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+    // виджет живёт в Shadow DOM своего хоста — его элементы ищем там
+    const SR = () => { const h = D.querySelector('.lumi-host'); return h ? h.shadowRoot || h : D; };
+    const hit = () => SR().querySelector('.lumi-hit');
+
+    // где на холсте краски есть краска (в координатах сайта)
+    function paintBox() {
+        const c = SR().querySelector('.lumi-paint');
+        if (!c) return null;
+        const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+        let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
+        for (let y = 0; y < c.height; y += 2) for (let x = 0; x < c.width; x += 2) if (d[(y * c.width + x) * 4 + 3] > 40) {
+            if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+        }
+        if (x1 < 0) return null;
+        const r = c.getBoundingClientRect();
+        return { l: r.left + x0, t: r.top + y0, r: r.left + x1, b: r.top + y1 };
+    }
+
+    // ---------- подготовка сайта ----------
+    frame.addEventListener('load', async () => {
+        W = frame.contentWindow; D = frame.contentDocument;
+        const st = D.createElement('style');
+        st.textContent = '::-webkit-scrollbar { display: none; }';
+        D.head.appendChild(st);
+        // виджет грузится с GitHub Pages — ждём подольше
+        await until(() => W.Lumi && W.Lumi.info && W.Lumi.info().ready, 15000);
+        M = W.Lumi; A = W.Lumi.audio;
+        // кнопки маскота в ролике не нужны: только 🎨 (её показываем в сцене кастомизации)
+        const sst = D.createElement('style');
+        sst.textContent = '.lumi-mute, .lumi-portal-btn { display: none !important; }';
+        SR().appendChild(sst);
+        if (W.showScreen) W.showScreen('mainMenu');
+        // то, что ролик поменяет в браузере, вернём на место после показа
+        saved = { enabled: W.localStorage.getItem('lumi:enabled'), muted: W.localStorage.getItem('lumi:muted'), look: W.localStorage.getItem('lumi:look') };
+        M.quiet();
+        if (M.info().enabled) {
+            M.look({ who: 'kid' });
+            await wait(300);
+            M.dismiss();
+            await until(() => !M.info().portal, 4000);
+        } else M.look({ who: 'kid' });
+        playBtn.disabled = recBtn.disabled = false;
+        status.textContent = '';
+        if (AUTO) setTimeout(() => story().catch(e => console.error(e)), DELAY);
+    });
+    function restore() {
+        if (!W) return;
+        const set = (k, v) => v == null ? W.localStorage.removeItem(k) : W.localStorage.setItem(k, v);
+        set('lumi:enabled', saved.enabled); set('lumi:muted', saved.muted); set('lumi:look', saved.look);   // клики в меню ролика сохраняли вид
+    }
+    addEventListener('beforeunload', restore);
+
+    // ---------- СЦЕНАРИЙ (на английском) ----------
+    const SIDE = true;   // подпись слева, когда справа открыто меню 🎨
+    async function clickEl(el, ms = 450) {
+        if (!el) return;
+        el.scrollIntoView({ block: 'nearest' });
+        await moveTo(() => center(el), ms);
+        cur.classList.add('down'); ripple();
+        el.click();
+        await wait(90);
+        cur.classList.remove('down');
+    }
+    const opt = (key, val) => SR().querySelector(`.lumi-panel [data-key="${key}"][data-val="${val}"]`);
+
+    async function story() {
+        A.unlock(); A.setMuted(false);
+        start.style.display = 'none';
+        endcard.classList.remove('on');
+        M.quiet(); M.speed(1);
+        if (M.info().enabled) { M.dismiss(); await until(() => !M.info().portal, 4000); }   // повторный показ
+        // всегда один и тот же старт: Люми в базовом образе, говорит по-английски
+        M.look({ who: 'kid', hair: 'rainbow', style: 'long', outfit: 'sailor', color: 'navy', lang: 'en' });
+        if (W.showScreen) W.showScreen('mainMenu');
+        W.scrollTo(0, 0);
+        cur.classList.add('on'); setCursor(470, 900);
+        await wait(400);
+
+        // 1. знакомство
+        caption('Meet LumiLia ✨', 'a fun little widget that lives on your site', 'yellow');
+        A.sfx.fanfare();
+        await wait(700);
+        M.summon();
+        await until(() => !M.info().portal, 4000);
+        await wait(800);
+
+        // 2. милота
+        caption('She’s adorable…', null, 'pink');
+        M.act('twirl', 1.1);
+        await wait(1100);
+        M.say('Hehe~ ♪', 1.2);
+        await wait(700);
+
+        // 3. ограбление
+        caption('…but there’s a catch 😈', null, 'blue');
+        await moveTo({ x: 470, y: 880 }, 500);
+        await wait(500);
+        M.steal();
+        await until(() => M.info().heist === 'flee', 9000);
+        caption('THIS IS A ROBBERY 🚨', 'she just stole a word from the page', 'red');
+        await wait(1900);
+        caption('Catch the thief!', 'one click is enough', 'yellow');
+        await moveTo(() => center(hit()), 1200);
+        await moveTo(() => center(hit()), 250);
+        press(hit()); await wait(60); release(hit());
+        await wait(300);
+        caption('Gotcha 😤', '…and now she’s fake-crying', 'pink');
+        await until(() => M.info().heist === 'giggle', 5000);
+        caption('…giggling 2 seconds later.', 'What an actress. 🎭', 'blue');
+        await until(() => !M.info().heist && !M.info().jump, 6000);
+
+        // 4. бросок
+        caption('You can grab her 🫳', 'and toss her. She loves it. Probably.', 'yellow');
+        await moveTo(() => { const r = hit().getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * 0.18 }; }, 700);
+        const h = hit();
+        press(h);
+        await moveTo({ x: cx, y: cy - 140 }, 420, { target: h });
+        await moveTo({ x: cx - 70, y: cy + 10 }, 320, { target: h });
+        await moveTo({ x: cx + 140, y: cy - 10 }, 380, { target: h });
+        await moveTo({ x: cx - 120, y: cy + 5 }, 360, { target: h });
+        await moveTo({ x: cx + 230, y: cy - 160 }, 110, { target: h, linear: true });
+        release(h);
+        caption('Wheee~ 🌀', 'no widgets were harmed (mostly)', 'pink');
+        await moveTo({ x: 470, y: 880 }, 600);
+        await until(() => !M.info().rag, 8000);
+        await until(() => !M.info().jump, 4000);
+        await wait(400);
+
+        // 5. художница
+        caption('She’s also an artist 🎨', 'bucket, roller, talent', 'blue');
+        M.speed(3.5);
+        M.paint();
+        await until(() => M.info().paintLeft && !M.info().paint, 15000);
+        M.speed(1);
+        await wait(800);
+        caption('Masterpiece? Sponge it! 🧽', 'critics can be brutal', 'red');
+        const sp = SR().querySelector('.lumi-sponge');
+        if (sp) {
+            await moveTo(() => center(sp), 700);
+            press(sp);
+            const box = paintBox();
+            if (box) {
+                let dirR = true;
+                for (let y = box.t + 8; y <= box.b + 8 && M.info().paintLeft; y += 22) {
+                    await moveTo({ x: dirR ? box.l - 6 : box.r + 6, y }, 140, { target: sp, linear: true });
+                    await moveTo({ x: dirR ? box.r + 6 : box.l - 6, y }, 340, { target: sp, linear: true });
+                    dirR = !dirR;
+                }
+            }
+            release(sp);
+        }
+        await until(() => !M.info().paintLeft, 3000);
+        await wait(200);
+        caption('😢', '“Aww… it was so pretty!”', 'blue');
+        await wait(1700);
+
+        // 6. кастомизация: меню 🎨, образ, 4 языка, Лия
+        M.calm(true);                                   // чтобы случайный чих не перебил её фразы
+        if (!['twirl', 'cheer'].includes(M.info().state)) M.act('idle', 1);
+        caption('Make her yours 🎨', 'hair, outfits, colors…', 'yellow', SIDE);
+        await clickEl(SR().querySelector('.lumi-style-btn'), 700);
+        await wait(350);
+        await clickEl(opt('hair', 'pink'));
+        await wait(450);
+        await clickEl(opt('outfit', 'hoodie'));
+        await wait(500);
+        caption('She speaks 4 languages 🌍', 'English · Deutsch · Українська · Русский', 'blue', SIDE);
+        for (const l of ['de', 'uk', 'ru', 'en']) {
+            await clickEl(opt('lang', l), 380);
+            await wait(l === 'en' ? 800 : 1050);
+        }
+        caption('And this is Lia 💁‍♀️', 'the grown-up version, with her own voice', 'pink', SIDE);
+        await clickEl(opt('who', 'adult'));
+        await wait(2000);
+        await clickEl(SR().querySelector('.lumi-panel-x'), 400);
+        M.calm(false);
+        await wait(300);
+
+        // 7. финал
+        caption('See you in the beta 👋', null, 'blue');
+        M.dismiss();
+        await wait(1900);
+        caption(null);
+        cur.classList.remove('on');
+        endcard.classList.add('on');
+        A.sfx.jingle();
+        await wait(2600);
+        restore();
+    }
+
+    const again = () => { playBtn.textContent = '▶ Смотреть ещё раз'; start.style.display = ''; };
+    playBtn.addEventListener('click', () => story().catch(e => { console.error(e); status.textContent = String(e); }).then(again));
+
+    // ---------- запись в видео ----------
+    recBtn.addEventListener('click', async () => {
+        A.unlock();
+        let stream;
+        try {
+            // просим 60 кадров/с (по умолчанию вкладка снимается не чаще 30)
+            stream = await navigator.mediaDevices.getDisplayMedia({
+                video: { frameRate: { ideal: 60, max: 60 } }, audio: true,
+                preferCurrentTab: true, selfBrowserSurface: 'include', systemAudio: 'include'
+            });
+        } catch (e) { status.textContent = 'Запись отменена.'; return; }
+        const [track] = stream.getVideoTracks();
+        // вырезаем из вкладки только кадр 9:16 (Chrome умеет; где не умеет — запишется вся вкладка)
+        try { if (window.CropTarget && track.cropTo) await track.cropTo(await CropTarget.fromElement(stage)); } catch (_) { }
+        // кадр не больше 1080×1920: формат сторис, и кодировщику не приходится жать лишние пиксели
+        try { await track.applyConstraints({ frameRate: { ideal: 60, max: 60 }, width: { max: 1080 }, height: { max: 1920 } }); } catch (_) { }
+        // H.264 High (avc1.64…) рассчитан на 1080×1920@60; прежний Baseline 3.0 (avc1.42E01E) — только ~720×576,
+        // на кадре сторис кодировщик не успевал и терял кадры
+        const mime = [
+            'video/mp4;codecs=avc1.640033,mp4a.40.2', 'video/mp4;codecs=avc1.4d0033,mp4a.40.2',
+            'video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4',
+            'video/webm;codecs=vp9,opus', 'video/webm'
+        ].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
+        const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 12e6, audioBitsPerSecond: 160e3 });
+        // считаем, сколько кадров реально пришло с захвата (чтобы было видно, плавно ли записалось)
+        const probe = document.createElement('video');
+        probe.muted = true; probe.srcObject = new MediaStream([track]); probe.play().catch(() => { });
+        let frames = 0, recT0 = 0, counting = false;
+        if (probe.requestVideoFrameCallback) {
+            const onFrame = () => { if (counting) frames++; probe.requestVideoFrameCallback(onFrame); };
+            probe.requestVideoFrameCallback(onFrame);
+        }
+        const chunks = [];
+        rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+        rec.onstop = () => {
+            counting = false;
+            const secs = (performance.now() - recT0) / 1000, fps = frames / Math.max(1, secs);
+            const s = track.getSettings();
+            stream.getTracks().forEach(t => t.stop());
+            probe.srcObject = null;
+            const blob = new Blob(chunks, { type: mime });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'lumi-story.' + (mime.startsWith('video/mp4') ? 'mp4' : 'webm');
+            a.click();
+            status.textContent = 'Готово: файл ' + a.download + ' сохранён в «Загрузки». ' +
+                (frames ? `Записано ≈${Math.round(fps)} кадров/с, ${s.width || '?'}×${s.height || '?'}, ${mime.split(';')[0]}.` : '');
+            console.log('[rec]', { fps, frames, secs, settings: s, mime });
+            again();
+        };
+        await wait(500);
+        rec.start(250);
+        recT0 = performance.now(); counting = true;
+        await story().catch(e => console.error(e));
+        await wait(300);
+        rec.stop();
+    });
+})();
+</script>
+</body>
+</html>
